@@ -1,75 +1,102 @@
+// Based on RebuildCode's VisionIOLimelight.java (FRC 6328's AdvantageKit vision template).
+// Changes for our robot: no gyro, so MegaTag 2 (which needs the robot's heading) is removed,
+// and the tags it sees come from "rawfiducials", which works even without a field map.
+
 package frc.robot.subsystems.vision;
 
-import edu.wpi.first.networktables.DoubleArrayPublisher;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.networktables.DoubleArraySubscriber;
 import edu.wpi.first.networktables.DoubleSubscriber;
-import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.RobotController;
+import java.util.LinkedList;
+import java.util.List;
 
-import frc.robot.Constants.VisionConstants;
-
-/**
- * The real Limelight 2. It sends everything over NetworkTables in a table named after the camera
- * ("limelight" by default), so no vendor library is needed.
- *
- * <p>The pipeline must be set to AprilTags (family 36h11, tag size 165.1 mm) in the Limelight web
- * page, otherwise it won't report any tags or distances.
- */
+/** IO implementation for the real Limelight 2. Everything comes over NetworkTables, no vendor library needed. */
 public class VisionIOLimelight implements VisionIO {
-    private final DoubleSubscriber heartbeat, tv, tid, tx, ty, ta, tl, cl;
-    /** Where the tag is in 3D from the camera: [x right, y down, z forward, roll, pitch, yaw] in meters/degrees. */
-    private final DoubleArraySubscriber targetPoseCameraSpace;
-    /** Tells the Limelight to only look for hub tags. Kept as a field so it stays published. */
-    private final DoubleArrayPublisher tagFilter;
+    /** Each tag in "rawfiducials" is 7 numbers: id, txnc, tync, ta, distToCamera, distToRobot, ambiguity. */
+    private static final int kValuesPerFiducial = 7;
 
-    private double lastHeartbeat = Double.NaN;
-    private double lastHeartbeatChangeTime = -1000.0;
+    private final DoubleSubscriber heartbeatSubscriber;
+    private final DoubleSubscriber txSubscriber;
+    private final DoubleSubscriber tySubscriber;
+    private final DoubleArraySubscriber rawFiducialsSubscriber;
+    private final DoubleArraySubscriber megatag1Subscriber;
 
-    public VisionIOLimelight(String cameraName) {
-        NetworkTable table = NetworkTableInstance.getDefault().getTable(cameraName);
-        // The heartbeat goes up by one every frame. If it stops changing, the camera is gone.
-        heartbeat = table.getDoubleTopic("hb").subscribe(Double.NaN);
-        tv = table.getDoubleTopic("tv").subscribe(0.0);
-        tid = table.getDoubleTopic("tid").subscribe(-1.0);
-        tx = table.getDoubleTopic("tx").subscribe(0.0);
-        ty = table.getDoubleTopic("ty").subscribe(0.0);
-        ta = table.getDoubleTopic("ta").subscribe(0.0);
-        tl = table.getDoubleTopic("tl").subscribe(0.0);
-        cl = table.getDoubleTopic("cl").subscribe(0.0);
-        targetPoseCameraSpace = table.getDoubleArrayTopic("targetpose_cameraspace").subscribe(new double[0]);
-
-        // Only track the hub tags, so a tag elsewhere never gets picked as "the" target.
-        double[] hubIds = new double[VisionConstants.HubTagIds.length];
-        for (int i = 0; i < hubIds.length; i++) {
-            hubIds[i] = VisionConstants.HubTagIds[i];
-        }
-        tagFilter = table.getDoubleArrayTopic("fiducial_id_filters_set").publish();
-        tagFilter.set(hubIds);
+    /**
+     * Creates a new VisionIOLimelight.
+     *
+     * @param name The configured name of the Limelight.
+     */
+    public VisionIOLimelight(String name) {
+        var table = NetworkTableInstance.getDefault().getTable(name);
+        heartbeatSubscriber = table.getDoubleTopic("hb").subscribe(0.0);
+        txSubscriber = table.getDoubleTopic("tx").subscribe(0.0);
+        tySubscriber = table.getDoubleTopic("ty").subscribe(0.0);
+        rawFiducialsSubscriber = table.getDoubleArrayTopic("rawfiducials").subscribe(new double[] {});
+        megatag1Subscriber = table.getDoubleArrayTopic("botpose_wpiblue").subscribe(new double[] {});
     }
 
     @Override
     public void updateInputs(VisionIOInputs inputs) {
-        double now = Timer.getFPGATimestamp();
-        double beat = heartbeat.get();
-        if (!Double.isNaN(beat) && beat != lastHeartbeat) {
-            lastHeartbeat = beat;
-            lastHeartbeatChangeTime = now;
+        // The heartbeat goes up by one every frame. Connected = it changed in the last 250 ms.
+        inputs.connected = (RobotController.getFPGATime() - heartbeatSubscriber.getLastChange()) * 1.0e-6
+                < VisionConstants.disconnectedAfterSeconds;
+
+        // Update target observation
+        inputs.latestTargetObservation = new TargetObservation(
+                Rotation2d.fromDegrees(txSubscriber.get()), Rotation2d.fromDegrees(tySubscriber.get()));
+
+        // Every tag it sees right now, with its distance from the lens
+        double[] raw = inputs.connected ? rawFiducialsSubscriber.get() : new double[] {};
+        int count = raw.length / kValuesPerFiducial;
+        inputs.tagIds = new int[count];
+        inputs.tagDistancesMeters = new double[count];
+        inputs.tagTxDegrees = new double[count];
+        for (int i = 0; i < count; i++) {
+            inputs.tagIds[i] = (int) raw[i * kValuesPerFiducial];
+            inputs.tagDistancesMeters[i] = raw[i * kValuesPerFiducial + 4];
+            inputs.tagTxDegrees[i] = raw[i * kValuesPerFiducial + 1]; // txnc
         }
-        inputs.connected = now - lastHeartbeatChangeTime < VisionConstants.DisconnectedAfterSeconds;
 
-        boolean seesTag = inputs.connected && tv.get() == 1.0;
-        inputs.hasTarget = seesTag;
-        inputs.tagId = seesTag ? (int) tid.get() : -1;
-        inputs.txDegrees = seesTag ? tx.get() : 0.0;
-        inputs.tyDegrees = seesTag ? ty.get() : 0.0;
-        inputs.areaPercent = seesTag ? ta.get() : 0.0;
+        // Read new pose observations from NetworkTables
+        List<PoseObservation> poseObservations = new LinkedList<>();
+        for (var rawSample : megatag1Subscriber.readQueue()) {
+            if (rawSample.value.length < 11 || rawSample.value[7] == 0) continue;
+            poseObservations.add(new PoseObservation(
+                    // Timestamp, based on server timestamp of publish and latency
+                    rawSample.timestamp * 1.0e-6 - rawSample.value[6] * 1.0e-3,
 
-        double[] pose = targetPoseCameraSpace.get();
-        inputs.distanceMeters = seesTag && pose.length >= 3
-            ? Math.sqrt(pose[0] * pose[0] + pose[1] * pose[1] + pose[2] * pose[2])
-            : 0.0;
+                    // 3D pose estimate
+                    parsePose(rawSample.value),
 
-        inputs.latencyMs = inputs.connected ? tl.get() + cl.get() : 0.0;
+                    // Ambiguity, using only the first tag because ambiguity isn't applicable for multitag
+                    rawSample.value.length >= 18 ? rawSample.value[17] : 0.0,
+
+                    // Tag count
+                    (int) rawSample.value[7],
+
+                    // Average tag distance
+                    rawSample.value[9],
+
+                    // Observation type
+                    PoseObservationType.MEGATAG_1));
+        }
+        inputs.poseObservations = poseObservations.toArray(new PoseObservation[0]);
+    }
+
+    /** Parses the 3D pose from a Limelight botpose array. */
+    private static Pose3d parsePose(double[] rawLLArray) {
+        return new Pose3d(
+                rawLLArray[0],
+                rawLLArray[1],
+                rawLLArray[2],
+                new Rotation3d(
+                        Units.degreesToRadians(rawLLArray[3]),
+                        Units.degreesToRadians(rawLLArray[4]),
+                        Units.degreesToRadians(rawLLArray[5])));
     }
 }

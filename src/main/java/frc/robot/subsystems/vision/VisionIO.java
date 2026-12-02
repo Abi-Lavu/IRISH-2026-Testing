@@ -1,35 +1,44 @@
+// Based on RebuildCode's VisionIO.java (FRC 6328's AdvantageKit vision template).
+
 package frc.robot.subsystems.vision;
 
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import org.littletonrobotics.junction.AutoLog;
 
-/**
- * The hardware side of vision. Vision.java only talks to this interface, so the same logic runs
- * with the real Limelight (VisionIOLimelight) or the fake one in simulation (VisionIOSim).
- */
 public interface VisionIO {
     @AutoLog
     class VisionIOInputs {
-        /** The Limelight is powered, on the network, and sending new frames. */
+        /** The camera is on the network and sending new frames. */
         public boolean connected = false;
-        /** The camera sees an AprilTag right now. */
-        public boolean hasTarget = false;
-        /** ID of the tag it's tracking, or -1 when it sees nothing. */
-        public int tagId = -1;
-        /** How far left/right the tag is from the center of the image. Right is positive (Limelight's tx). */
-        public double txDegrees = 0.0;
-        /** How far up/down the tag is from the center of the image. Up is positive (Limelight's ty). */
-        public double tyDegrees = 0.0;
-        /** How much of the image the tag fills, 0 to 100 (Limelight's ta). */
-        public double areaPercent = 0.0;
-        /**
-         * Straight-line distance from the camera lens to the tag's center. The Limelight works this out
-         * from how big the tag looks, so it doesn't need the camera's height or tilt.
-         */
-        public double distanceMeters = 0.0;
-        /** How old the data is: time to process the frame plus time to capture it. */
-        public double latencyMs = 0.0;
+        /** Angle to the main tag the camera is tracking (Limelight tx/ty). Zero when it sees nothing. */
+        public TargetObservation latestTargetObservation = new TargetObservation(new Rotation2d(), new Rotation2d());
+        /** Robot poses the Limelight worked out from the tags (MegaTag 1). Logged only, nothing uses them yet. */
+        public PoseObservation[] poseObservations = new PoseObservation[0];
+        /** IDs of every tag the camera sees right now. */
+        public int[] tagIds = new int[0];
+        /** Straight-line distance from the lens to each tag in tagIds, same order. */
+        public double[] tagDistancesMeters = new double[0];
+        /** Left/right angle from the camera to each tag in tagIds, same order. Right = positive (Limelight's sign). */
+        public double[] tagTxDegrees = new double[0];
     }
 
-    /** Read the newest camera data into inputs. Called once per loop. */
+    /** Represents the angle to a simple target, not used for pose estimation. */
+    record TargetObservation(Rotation2d tx, Rotation2d ty) {}
+
+    /** Represents a robot pose sample used for pose estimation. */
+    record PoseObservation(
+            double timestamp,
+            Pose3d pose,
+            double ambiguity,
+            int tagCount,
+            double averageTagDistance,
+            PoseObservationType type) {}
+
+    enum PoseObservationType {
+        MEGATAG_1,
+        SIM
+    }
+
     default void updateInputs(VisionIOInputs inputs) {}
 }

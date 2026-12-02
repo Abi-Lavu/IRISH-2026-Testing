@@ -17,6 +17,11 @@ public interface DriveIO {
         public int[] faults = new int[4];
         public int[] stickyFaults = new int[4];
 
+        /** Pigeon 2.0 gyro. Yaw goes UP when the robot turns counterclockwise (left), in degrees. */
+        public boolean gyroConnected = false;
+        public double yawDegrees = 0.0;
+        public double yawRateDegPerSec = 0.0;
+
         /** Simulation only: where the fake robot is on the field. Stays at zero on the real robot. */
         public Pose2d simPose = Pose2d.kZero;
     }

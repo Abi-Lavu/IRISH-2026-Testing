@@ -16,13 +16,16 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.OperatorConstants;
-import frc.robot.Constants.VisionConstants;
 import frc.robot.subsystems.Superstructure;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.DriveIO;
 import frc.robot.subsystems.drive.DriveIOSim;
 import frc.robot.subsystems.drive.DriveIOTalonSRX;
+import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.shooter.Shooter;
+import frc.robot.subsystems.transfer.Transfer;
 import frc.robot.subsystems.vision.Vision;
+import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.subsystems.vision.VisionIOLimelight;
 import frc.robot.subsystems.vision.VisionIOSim;
 
@@ -47,9 +50,14 @@ public class RobotContainer {
 
     // Real Limelight on the robot, a fake one in simulation that "sees" the hub tags from the sim pose.
     private final Vision vision = new Vision(
-        RobotBase.isReal() ? new VisionIOLimelight(VisionConstants.LimelightName) : new VisionIOSim(drive::getSimPose));
+        RobotBase.isReal() ? new VisionIOLimelight(VisionConstants.camera0Name) : new VisionIOSim(drive::getSimPose));
 
-    private final Superstructure superstructure = new Superstructure(vision);
+    private final Intake intake = new Intake();
+    private final Shooter shooter = new Shooter();
+    private final Transfer transfer = new Transfer();
+
+    // The Superstructure tells every mechanism what to do. Buttons only ask it for a state.
+    private final Superstructure superstructure = new Superstructure(vision, intake, shooter, drive, transfer);
 
     public RobotContainer() {
         configureBindings();
@@ -61,6 +69,28 @@ public class RobotContainer {
         // In sim on a Mac the unmapped controller reports LB as button 7 instead of 5.
         (RobotBase.isSimulation() ? xbox.button(kSimLeftBumperButton) : xbox.leftBumper())
             .whileTrue(drive.slowMode());
+
+        // Hold LT: intake (drops the intake, runs rollers + transfer). Release: intake stows.
+        xbox.leftTrigger().onTrue(superstructure.setIntake()).onFalse(superstructure.setDriving());
+
+        // Hold RT: shoot. Turns to face the hub, spins up, and feeds only once the hub is visible,
+        // the flywheel is at speed and the robot is aimed. Drives slow. Release: everything stops.
+        xbox.rightTrigger().onTrue(superstructure.setShooting()).onFalse(superstructure.setDriving());
+
+        // Press RB: rev-up on/off (flywheel spins while driving so shots start faster).
+        xbox.rightBumper().onTrue(superstructure.toggleRevUp());
+
+        // Hold B: unjam (intake, transfer and feeder all run backwards). Release: back to driving.
+        xbox.b().onTrue(superstructure.setReverseIntake()).onFalse(superstructure.setDriving());
+
+        // Hold X: aim only. The robot turns itself to face the hub (left stick still drives, slow).
+        // Use this to tune AimConstants without shooting. Release: back to driving.
+        xbox.x().onTrue(superstructure.setAiming()).onFalse(superstructure.setDriving());
+
+        // Press Y: back to normal driving (stops everything).
+        xbox.y().onTrue(superstructure.setDriving());
+
+        // Dashboard "Manual" switch: manual RPM / feed from the dashboard (handled inside Superstructure).
     }
 
     /** Builds the simulated field (with the settings above), then puts the fake robot on it. */
