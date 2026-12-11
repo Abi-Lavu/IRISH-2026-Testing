@@ -17,7 +17,8 @@ import edu.wpi.first.math.geometry.Translation3d;
 import frc.robot.PracticeFieldArena;
 
 public class VisionConstants {
-    // Camera name, must match the name set in the Limelight's web page ("limelight" is the default)
+    // Camera nickname, must match EXACTLY the camera's name in the PhotonVision web page
+    // (photonvision.local:5800 > Cameras). Placeholder: rename the camera there to this, or change this.
     public static final String camera0Name = "limelight";
 
     // Hub AprilTags on our field (IRISH manual 3.10: REBUILT tags 9, 10, 25, 26)
@@ -32,9 +33,7 @@ public class VisionConstants {
     // Robot to camera transform: WHERE THE LIMELIGHT IS ON THE ROBOT.
     // All zeros until we measure the real robot. Measure from the center of the robot's frame,
     // on the floor, to the center of the Limelight's lens.
-    // Put the same numbers in the Limelight web page too (Settings > camera pose in robot space),
-    // because the Limelight does its own robot-pose math with those. Double-check the Limelight's
-    // sign for "side" and "pitch" there, its axes aren't exactly the same as WPILib's.
+    // (PhotonVision doesn't need these, the robot code does the math.)
     // ---------------------------------------------------------------------------------------------
     /** How far in front of the robot's center the lens is. Behind the center = negative. */
     public static final double cameraForwardMeters = 0.0;

@@ -26,7 +26,7 @@ import frc.robot.subsystems.shooter.Shooter;
 import frc.robot.subsystems.transfer.Transfer;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionConstants;
-import frc.robot.subsystems.vision.VisionIOLimelight;
+import frc.robot.subsystems.vision.VisionIOPhotonVision;
 import frc.robot.subsystems.vision.VisionIOSim;
 
 public class RobotContainer {
@@ -50,7 +50,7 @@ public class RobotContainer {
 
     // Real Limelight on the robot, a fake one in simulation that "sees" the hub tags from the sim pose.
     private final Vision vision = new Vision(
-        RobotBase.isReal() ? new VisionIOLimelight(VisionConstants.camera0Name) : new VisionIOSim(drive::getSimPose));
+        RobotBase.isReal() ? new VisionIOPhotonVision(VisionConstants.camera0Name, VisionConstants.robotToCamera0) : new VisionIOSim(drive::getSimPose));
 
     private final Intake intake = new Intake();
     private final Shooter shooter = new Shooter();

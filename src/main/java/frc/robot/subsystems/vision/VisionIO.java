@@ -11,7 +11,7 @@ public interface VisionIO {
     class VisionIOInputs {
         /** The camera is on the network and sending new frames. */
         public boolean connected = false;
-        /** Angle to the main tag the camera is tracking (Limelight tx/ty). Zero when it sees nothing. */
+        /** Angle to the main tag the camera is tracking (tx/ty, right/up = positive). Zero when it sees nothing. */
         public TargetObservation latestTargetObservation = new TargetObservation(new Rotation2d(), new Rotation2d());
         /** Robot poses the Limelight worked out from the tags (MegaTag 1). Logged only, nothing uses them yet. */
         public PoseObservation[] poseObservations = new PoseObservation[0];
@@ -19,7 +19,7 @@ public interface VisionIO {
         public int[] tagIds = new int[0];
         /** Straight-line distance from the lens to each tag in tagIds, same order. */
         public double[] tagDistancesMeters = new double[0];
-        /** Left/right angle from the camera to each tag in tagIds, same order. Right = positive (Limelight's sign). */
+        /** Left/right angle from the camera to each tag in tagIds, same order. Right = positive. */
         public double[] tagTxDegrees = new double[0];
     }
 
@@ -37,6 +37,7 @@ public interface VisionIO {
 
     enum PoseObservationType {
         MEGATAG_1,
+        PHOTONVISION,
         SIM
     }
 

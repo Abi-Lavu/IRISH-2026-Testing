@@ -232,4 +232,7 @@ public class Vision extends SubsystemBase {
         }
         return false;
     }
+
+
+    // Check standard deviation for gyro/apriltag vision. take from rebuild code
 }

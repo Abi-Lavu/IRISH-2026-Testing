@@ -21,10 +21,6 @@ public final class Constants {
   }
 
   public static class DriveConstants{
-    // public static final int frontLeftMotorID = 22;
-     // public static final int frontRightMotorID = 10;
-    // public static final int backLeftMotorID = 8;
-    // public static final int backRightMotorID = 1;
     public static final int frontLeftMotorID = 22;
     public static final int frontRightMotorID = 10;
     public static final int backLeftMotorID = 8;
@@ -36,7 +32,7 @@ public final class Constants {
     public static final boolean frontRightInverted = true;
 
     /** CHECK: the Pigeon 2.0's CAN ID, from Phoenix Tuner X. 0 is the factory default. */
-    public static final int pigeonID = 0;
+    public static final int pigeonID = 30;
 
     public static final double Deadband = 0.1;
 
