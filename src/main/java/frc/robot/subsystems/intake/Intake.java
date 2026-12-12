@@ -30,7 +30,7 @@ public class Intake extends SubsystemBase {
     /** Dropdown position (motor rotations) when the intake is all the way down. Read it from Intake/DropdownPosition. */
     // Measured 2026-12-12: the intake rests on the carpet at 37.0 motor rotations. Set a little
     // above that, so it counts as "down" just before touching and the hold-down then presses it in.
-    private static final double DOWN_POSITION = 10.0;
+    private static final double DOWN_POSITION = 20.0;
     /** Dropdown position when stowed. 0 because the encoder is zeroed with the intake stowed. */
     private static final double STOW_POSITION = 0.0;
     /** Close enough to a position to count as "there", in motor rotations. */
