@@ -37,13 +37,13 @@ public class Intake extends SubsystemBase {
     private static final double POSITION_TOLERANCE = 0.5;
 
     /** Dropdown PID (volts per motor rotation of error). P only to start; leave I and D at 0 unless it needs them. */
-    private static final double DROPDOWN_P = 0.3;
+    private static final double DROPDOWN_P = 0.1;
     private static final double DROPDOWN_I = 0.0;
     private static final double DROPDOWN_D = 0.0;
     /** Most voltage the PID can give the dropdown, so it doesn't slam. */
-    private static final double MAX_DROPDOWN_VOLTS = 4.0;
+    private static final double MAX_DROPDOWN_VOLTS = 8.0;
     /** Small constant push down while the intake is down, so a hit can't knock it up. */
-    private static final double HOLD_DOWN_VOLTS = 1.0;
+    private static final double HOLD_DOWN_VOLTS = 2.0;
 
     /** Roller voltage when intaking. Reverse uses the negative. */
     private static final double ROLLER_VOLTS = 8.0;
