@@ -26,18 +26,18 @@ public class Intake extends SubsystemBase {
     // ---------------------------- Tuning values ----------------------------
     /**
      * Constant push DOWN on the dropdown once it has been dropped. The motor is stalled against the
-     * bottom hard stop all match, so keep it low. 2.4 V = about 20% power. Lower it if the motor gets
-     * hot; raise it a little if hits knock the intake up.
+     * bottom hard stop all match, so keep it low. The dropdown is geared 105:1, so even a little
+     * motor push is a lot of force at the arm. Raise it a little if hits knock the intake up.
      */
-    private static final double DROPDOWN_PUSH_VOLTS = 2.4;
+    private static final double DROPDOWN_PUSH_VOLTS = 1.0;
     /** Roller voltage when intaking. Reverse uses the negative. */
     private static final double ROLLER_VOLTS = 8.0;
 
     /**
      * Max amps for the dropdown NEO. Low on purpose: it's stalled all match, and this caps the heat.
-     * If it can't swing the intake down, raise to 20.
+     * 105:1 gearing means 5 A is still plenty at the arm. If it can't swing the intake down, raise to 10.
      */
-    private static final int DROPDOWN_CURRENT_LIMIT = 15;
+    private static final int DROPDOWN_CURRENT_LIMIT = 5;
     private static final int ROLLER_CURRENT_LIMIT = 40;
     /** Checked 2026-12-12: pushing the intake down read negative, so flipped. */
     private static final boolean DROPDOWN_INVERTED = true;
