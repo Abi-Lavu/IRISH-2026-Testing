@@ -157,9 +157,7 @@ public class Intake extends SubsystemBase {
                 currentState = CurrentState.STOW;
                 break;
             case INTAKE:
-                if (!dropped && dropdownEncoder.getPosition() >= 30) {
-                    dropped = true;
-                }
+                dropped = true; // first LT press: drop it, and keep it down for good
                 currentState = CurrentState.INTAKE;
                 break;
             case REVERSE:
@@ -194,7 +192,7 @@ public class Intake extends SubsystemBase {
      * then 0 V for good. Never lifts.
      */
     private double dropdownVolts() {
-        return dropped ? 0 : 0;
+        return dropped ? DROPDOWN_PUSH_VOLTS : 0.0;
     }
 
     public void requestIdle() {
