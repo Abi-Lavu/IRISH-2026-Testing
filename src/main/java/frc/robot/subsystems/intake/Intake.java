@@ -16,19 +16,11 @@ import frc.robot.Constants.IntakeConstants;
 /**
  * Intake: a dropdown NEO (the arm) and a roller NEO that pulls fuel in.
  *
- * <p>2026-12-12: THE INTAKE STARTS DOWN AND NEVER GOES UP. Put it down by hand before the match.
- * The dropdown motor never lifts it: it sits in brake mode, and while the robot is enabled it gives
- * a small push DOWN (HOLD_DOWN_VOLTS) so a hit can't knock it up. Only the rollers turn on and off.
- * Positive voltage = intake moves DOWN.
+ * <p>2026-12-12: THE INTAKE STARTS DOWN AND NEVER MOVES. Put it down by hand before the match.
+ * The dropdown motor is NEVER driven (always 0 V, brake mode). Only the rollers turn on and off.
  */
 public class Intake extends SubsystemBase {
     // ---------------------------- Tuning values ----------------------------
-    /**
-     * Small constant push down on the dropdown while enabled, so a hit can't knock the intake up.
-     * Keep it small: the motor is stalled against the floor the whole time. 0 = no push (brake mode only).
-     */
-    private static final double HOLD_DOWN_VOLTS = 0.5;
-
     /** Roller voltage when intaking. Reverse uses the negative. */
     private static final double ROLLER_VOLTS = 8.0;
 
@@ -145,15 +137,15 @@ public class Intake extends SubsystemBase {
                 intakeMotor.setVoltage(0);
                 break;
             case STOW:
-                dropdownMotor.setVoltage(HOLD_DOWN_VOLTS);
+                dropdownMotor.setVoltage(0); // dropdown never moves
                 intakeMotor.setVoltage(0);
                 break;
             case INTAKE:
-                dropdownMotor.setVoltage(HOLD_DOWN_VOLTS);
+                dropdownMotor.setVoltage(0); // dropdown never moves
                 intakeMotor.setVoltage(ROLLER_VOLTS);
                 break;
             case REVERSE:
-                dropdownMotor.setVoltage(HOLD_DOWN_VOLTS);
+                dropdownMotor.setVoltage(0); // dropdown never moves
                 intakeMotor.setVoltage(-ROLLER_VOLTS);
                 break;
         }
