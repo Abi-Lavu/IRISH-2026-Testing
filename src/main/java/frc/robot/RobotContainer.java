@@ -70,8 +70,9 @@ public class RobotContainer {
         (RobotBase.isSimulation() ? xbox.button(kSimLeftBumperButton) : xbox.leftBumper())
             .whileTrue(drive.slowMode());
 
-        // Hold LT: intake (drops the intake, runs rollers + transfer). Release: intake stows.
-        xbox.leftTrigger().onTrue(superstructure.setIntake()).onFalse(superstructure.setDriving());
+        // Press LT: intake down + rollers and transfer on, and it STAYS down. Press LT again: intake stows.
+        // RT (shoot), X (aim), RB (rev-up) or Y also stow it. B (unjam) puts it back down after.
+        xbox.leftTrigger().onTrue(superstructure.toggleIntake());
 
         // Hold RT: shoot. Turns to face the hub, spins up, and feeds only once the hub is visible,
         // the flywheel is at speed and the robot is aimed. Drives slow. Release: everything stops.
@@ -80,8 +81,9 @@ public class RobotContainer {
         // Press RB: rev-up on/off (flywheel spins while driving so shots start faster).
         xbox.rightBumper().onTrue(superstructure.toggleRevUp());
 
-        // Hold B: unjam (intake, transfer and feeder all run backwards). Release: back to driving.
-        xbox.b().onTrue(superstructure.setReverseIntake()).onFalse(superstructure.setDriving());
+        // Hold B: unjam (intake, transfer and feeder all run backwards).
+        // Release: back to intaking if the intake was toggled down, otherwise back to driving.
+        xbox.b().onTrue(superstructure.startUnjam()).onFalse(superstructure.endUnjam());
 
         // Hold X: aim only. The robot turns itself to face the hub (left stick still drives, slow).
         // Use this to tune AimConstants without shooting. Release: back to driving.

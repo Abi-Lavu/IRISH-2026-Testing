@@ -397,6 +397,39 @@ public class Superstructure extends SubsystemBase {
         });
     }
 
+    /** LT: intake down (and stays down), or stow it if it's already intaking. */
+    public Command toggleIntake() {
+        return Commands.runOnce(() -> {
+            if (wantedState == SuperstructureWantedState.INTAKING) {
+                requestDriving();
+            } else {
+                requestIntake();
+            }
+        });
+    }
+
+    // Remembers if the intake was toggled down when B (unjam) was pressed, so it goes back down after.
+    private boolean intakingBeforeUnjam = false;
+
+    /** Hold B: unjam. */
+    public Command startUnjam() {
+        return Commands.runOnce(() -> {
+            intakingBeforeUnjam = wantedState == SuperstructureWantedState.INTAKING;
+            requestReverseIntake();
+        });
+    }
+
+    /** Release B: back to intaking if it was intaking before, otherwise back to driving. */
+    public Command endUnjam() {
+        return Commands.runOnce(() -> {
+            if (intakingBeforeUnjam) {
+                requestIntake();
+            } else {
+                requestDriving();
+            }
+        });
+    }
+
     /** RB: rev-up on, or back to driving if it's already on. */
     public Command toggleRevUp() {
         return Commands.runOnce(() -> {
