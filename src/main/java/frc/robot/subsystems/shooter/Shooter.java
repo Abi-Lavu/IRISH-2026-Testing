@@ -104,9 +104,9 @@ public class Shooter extends SubsystemBase {
         flywheelConfig.encoder.velocityConversionFactor(ShooterConstants.flywheelGearRatio);
         SparkUtil.configureSafely(flywheelMotor, flywheelConfig, "flywheel");
 
-        // Feeder brakes so fuel doesn't roll into the flywheel when it stops.
+        // Feeder coasts (Abi 2026-12-12). Switch to kBrake if fuel creeps into the flywheel when idle.
         SparkMaxConfig feederConfig = new SparkMaxConfig();
-        feederConfig.idleMode(IdleMode.kBrake)
+        feederConfig.idleMode(IdleMode.kCoast)
             .smartCurrentLimit(FEEDER_CURRENT_LIMIT)
             .inverted(ShooterConstants.feederInverted);
         feederConfig.encoder.velocityConversionFactor(ShooterConstants.feederGearRatio);
