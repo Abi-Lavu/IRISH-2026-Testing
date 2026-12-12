@@ -45,6 +45,12 @@ public class Intake extends SubsystemBase {
     /** Small constant push down while the intake is down, so a hit can't knock it up. */
     private static final double HOLD_DOWN_VOLTS = 2.0;
 
+    /**
+     * Once the intake has gone all the way down, it never comes back up (until the robot code restarts).
+     * After that, "stow" just holds it down with the rollers off. Set to false to allow stowing again.
+     */
+    private static final boolean STAY_DOWN_ONCE_DOWN = true;
+
     /** Roller voltage when intaking. Reverse uses the negative. */
     private static final double ROLLER_VOLTS = 8.0;
 
@@ -92,12 +98,16 @@ public class Intake extends SubsystemBase {
         STOW,
         INTAKE,
         INTAKE_HOLD_DOWN,
-        REVERSE
+        REVERSE,
+        /** Was asked to stow, but it has already been down: hold it down, rollers off. */
+        STAY_DOWN
     }
 
     public WantedState wantedState = WantedState.IDLE;
     public CurrentState currentState = CurrentState.IDLE;
     private CurrentState lastState = CurrentState.IDLE;
+    /** True once the intake has reached the down position (see STAY_DOWN_ONCE_DOWN). */
+    private boolean hasBeenDown = false;
 
     @AutoLog
     public static class IntakeInputs {
@@ -112,6 +122,7 @@ public class Intake extends SubsystemBase {
         public double rollerTempC = 0.0;
         public boolean isDown = false;
         public boolean isStowed = false;
+        public boolean hasBeenDown = false;
         public String currentState = "IDLE";
         public String wantedState = "IDLE";
     }
@@ -194,6 +205,10 @@ public class Intake extends SubsystemBase {
         inputs.rollerTempC = intakeMotor.getMotorTemperature();
         inputs.isDown = Math.abs(inputs.dropdownPosition - downPosition) <= POSITION_TOLERANCE;
         inputs.isStowed = Math.abs(inputs.dropdownPosition - STOW_POSITION) <= POSITION_TOLERANCE;
+        if (inputs.isDown) {
+            hasBeenDown = true;
+        }
+        inputs.hasBeenDown = hasBeenDown;
         inputs.currentState = currentState.toString();
         inputs.wantedState = wantedState.toString();
     }
@@ -204,7 +219,11 @@ public class Intake extends SubsystemBase {
                 currentState = CurrentState.IDLE;
                 break;
             case STOW:
-                currentState = CurrentState.STOW;
+                if (STAY_DOWN_ONCE_DOWN && hasBeenDown) {
+                    currentState = CurrentState.STAY_DOWN;
+                } else {
+                    currentState = CurrentState.STOW;
+                }
                 break;
             case INTAKE:
                 // Swing down with the PID. Once it's down, switch to holding it down.
@@ -248,6 +267,10 @@ public class Intake extends SubsystemBase {
             case REVERSE:
                 holdDropdownDown();
                 intakeMotor.setVoltage(-ROLLER_VOLTS);
+                break;
+            case STAY_DOWN:
+                holdDropdownDown();
+                intakeMotor.setVoltage(0);
                 break;
         }
     }
