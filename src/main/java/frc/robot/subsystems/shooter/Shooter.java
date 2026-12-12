@@ -3,9 +3,7 @@ package frc.robot.subsystems.shooter;
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.Logger;
 
-import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
-import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
@@ -14,6 +12,7 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.util.SparkUtil;
 import frc.robot.Constants.ShooterConstants;
 import frc.robot.Constants.ShotConstants;
 
@@ -103,7 +102,7 @@ public class Shooter extends SubsystemBase {
             .inverted(ShooterConstants.flywheelInverted);
         // The encoder reports flywheel RPM instead of motor RPM.
         flywheelConfig.encoder.velocityConversionFactor(ShooterConstants.flywheelGearRatio);
-        flywheelMotor.configure(flywheelConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        SparkUtil.configureSafely(flywheelMotor, flywheelConfig, "flywheel");
 
         // Feeder brakes so fuel doesn't roll into the flywheel when it stops.
         SparkMaxConfig feederConfig = new SparkMaxConfig();
@@ -111,7 +110,7 @@ public class Shooter extends SubsystemBase {
             .smartCurrentLimit(FEEDER_CURRENT_LIMIT)
             .inverted(ShooterConstants.feederInverted);
         feederConfig.encoder.velocityConversionFactor(ShooterConstants.feederGearRatio);
-        feederMotor.configure(feederConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        SparkUtil.configureSafely(feederMotor, feederConfig, "feeder");
     }
 
     public CurrentState getShooterCurrentState() {

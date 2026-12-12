@@ -3,9 +3,7 @@ package frc.robot.subsystems.intake;
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.Logger;
 
-import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
-import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
@@ -14,6 +12,7 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.util.SparkUtil;
 import frc.robot.Constants.IntakeConstants;
 
 /**
@@ -98,11 +97,11 @@ public class Intake extends SubsystemBase {
     public Intake() {
         SparkMaxConfig dropdownConfig = new SparkMaxConfig();
         dropdownConfig.idleMode(IdleMode.kBrake).smartCurrentLimit(DROPDOWN_CURRENT_LIMIT).inverted(DROPDOWN_INVERTED);
-        dropdownMotor.configure(dropdownConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        SparkUtil.configureSafely(dropdownMotor, dropdownConfig, "intake dropdown");
 
         SparkMaxConfig rollerConfig = new SparkMaxConfig();
         rollerConfig.idleMode(IdleMode.kCoast).smartCurrentLimit(ROLLER_CURRENT_LIMIT).inverted(ROLLER_INVERTED);
-        intakeMotor.configure(rollerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        SparkUtil.configureSafely(intakeMotor, rollerConfig, "intake roller");
 
         // The intake starts stowed, so that's zero.
         dropdownEncoder.setPosition(STOW_POSITION);

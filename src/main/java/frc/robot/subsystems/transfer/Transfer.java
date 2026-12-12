@@ -3,14 +3,13 @@ package frc.robot.subsystems.transfer;
 import org.littletonrobotics.junction.AutoLog;
 import org.littletonrobotics.junction.Logger;
 
-import com.revrobotics.PersistMode;
-import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.util.SparkUtil;
 import frc.robot.Constants.TransferConstants;
 
 /**
@@ -60,7 +59,7 @@ public class Transfer extends SubsystemBase {
             .smartCurrentLimit(TRANSFER_CURRENT_LIMIT)
             .inverted(TransferConstants.transferInverted);
         config.encoder.velocityConversionFactor(TransferConstants.transferGearRatio);
-        transferMotor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        SparkUtil.configureSafely(transferMotor, config, "transfer");
     }
 
     public CurrentState getTransferCurrentState() {
