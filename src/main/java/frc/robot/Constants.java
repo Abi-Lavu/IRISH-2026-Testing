@@ -92,7 +92,7 @@ public final class Constants {
     /** MEASURE: transfer gear ratio (teeth on motor gear / teeth on roller gear). */
     public static final double transferGearRatio = 1.0;
     /** CHECK: flip if the transfer moves fuel toward the intake instead of the shooter. */
-    public static final boolean transferInverted = true; // checked 2026-12-12 by hand: read negative, flipped
+    public static final boolean transferInverted = false; // 2026-12-12 on the robot: ran the wrong way while true, flipped back
   }
 
   /**
