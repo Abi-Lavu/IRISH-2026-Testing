@@ -25,7 +25,9 @@ import frc.robot.Constants.IntakeConstants;
 public class Intake extends SubsystemBase {
     // ---------------------------- Tuning values (all placeholders, test on the robot) ----------------------------
     /** Dropdown position (motor rotations) when the intake is all the way down. Read it from Intake/DropdownPosition. */
-    private static final double DOWN_POSITION = 5.0;
+    // TEMPORARY TEST (2026-12-12): set far past the real bottom so the intake creeps all the way
+    // down to its hard stop. Read Intake/dropdownPosition there, then put that number here.
+    private static final double DOWN_POSITION = 100.0;
     /** Dropdown position when stowed. 0 because the encoder is zeroed with the intake stowed. */
     private static final double STOW_POSITION = 0.0;
     /** Close enough to a position to count as "there", in motor rotations. */
@@ -36,7 +38,8 @@ public class Intake extends SubsystemBase {
     private static final double DROPDOWN_I = 0.0;
     private static final double DROPDOWN_D = 0.0;
     /** Most voltage the PID can give the dropdown, so it doesn't slam. */
-    private static final double MAX_DROPDOWN_VOLTS = 4.0;
+    // TEMPORARY TEST: 1.5 V so it moves slowly for the down-position test. Put back to 4.0 after.
+    private static final double MAX_DROPDOWN_VOLTS = 1.5;
     /** Small constant push down while the intake is down, so a hit can't knock it up. */
     private static final double HOLD_DOWN_VOLTS = 1.0;
 
@@ -46,7 +49,8 @@ public class Intake extends SubsystemBase {
     /** Dropdown NEO is on a small (30 A) PDP channel. */
     private static final int DROPDOWN_CURRENT_LIMIT = 25;
     private static final int ROLLER_CURRENT_LIMIT = 40;
-    private static final boolean DROPDOWN_INVERTED = false;
+    /** Checked 2026-12-12: pushing the intake down read negative, so flipped. */
+    private static final boolean DROPDOWN_INVERTED = true;
     private static final boolean ROLLER_INVERTED = false;
     // -------------------------------------------------------------------------------------------------------------
 

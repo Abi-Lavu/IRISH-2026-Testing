@@ -83,7 +83,7 @@ public final class Constants {
     /** CHECK: flip if the flywheel spins backwards (fuel should fly OUT). */
     public static final boolean flywheelInverted = false;
     /** CHECK: flip if the feeder pushes fuel away from the flywheel. */
-    public static final boolean feederInverted = false;
+    public static final boolean feederInverted = true; // checked 2026-12-12 by hand: read negative, flipped
   }
   public static class TransferConstants{
     /** SPARK MAX CAN ID (transfer), from REV Hardware Client. */
@@ -92,7 +92,7 @@ public final class Constants {
     /** MEASURE: transfer gear ratio (teeth on motor gear / teeth on roller gear). */
     public static final double transferGearRatio = 1.0;
     /** CHECK: flip if the transfer moves fuel toward the intake instead of the shooter. */
-    public static final boolean transferInverted = false;
+    public static final boolean transferInverted = true; // checked 2026-12-12 by hand: read negative, flipped
   }
 
   /**
