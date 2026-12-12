@@ -32,6 +32,7 @@ public class Drive extends SubsystemBase {
      * driver is turning. While set, this replaces the right stick's turn. Sticks still drive.
      */
     private Double aimHeadingDegrees = null;
+    private double autoForward = 0.0;
     private final PIDController aimController = new PIDController(AimConstants.kP, 0.0, AimConstants.kD);
 
     /**
@@ -53,6 +54,11 @@ public class Drive extends SubsystemBase {
     /** Slower driving while held, for lining up. */
     public Command slowMode() {
         return hold(State.SLOW).withName("SlowMode");
+    }
+    public Command driveForwardTimed(double power, double seconds){
+        return startEnd(() -> autoForward = power, () -> autoForward = 0.0)
+            .withTimeout(seconds)
+            .withName("DriveForwardTime");
     }
 
     private Command hold(State state) {
@@ -152,6 +158,9 @@ public class Drive extends SubsystemBase {
             if (aimHeadingDegrees != null && canAim()) {
                 z = aimTurnPower();
             }
+        }
+        if (DriverStation.isAutonomousEnabled()){
+            x = autoForward;
         }
         WheelSpeeds wheels = mecanumIK(x, y, z);
         io.setOutputs(wheels.frontLeft, wheels.frontRight, wheels.rearLeft, wheels.rearRight);

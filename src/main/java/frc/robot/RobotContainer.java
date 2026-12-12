@@ -112,7 +112,7 @@ public class RobotContainer {
 
     /** No autos yet: the robot sits still in autonomous. */
     public Command getAutonomousCommand() {
-        return Commands.none();
+        return drive.driveForwardTimed(0.5, 5);
     }
 
     /** Logs which commands are running, so you can see button presses in AdvantageScope. */

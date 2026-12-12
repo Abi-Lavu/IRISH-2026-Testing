@@ -157,9 +157,10 @@ public class Intake extends SubsystemBase {
                 currentState = CurrentState.STOW;
                 break;
             case INTAKE:
-                dropped = true; // first LT press: drop it, and keep it down for good
+                if (!dropped && dropdownEncoder.getPosition() >= 30){
+                    dropped = true;
+                }
                 currentState = CurrentState.INTAKE;
-                break;
             case REVERSE:
                 currentState = CurrentState.REVERSE;
                 break;
@@ -178,11 +179,11 @@ public class Intake extends SubsystemBase {
                 break;
             case INTAKE:
                 dropdownMotor.setVoltage(dropdownVolts());
-                intakeMotor.setVoltage(ROLLER_VOLTS);
+                intakeMotor.setVoltage(-ROLLER_VOLTS);
                 break;
             case REVERSE:
                 dropdownMotor.setVoltage(dropdownVolts());
-                intakeMotor.setVoltage(-ROLLER_VOLTS);
+                intakeMotor.setVoltage(ROLLER_VOLTS);
                 break;
         }
     }
@@ -192,7 +193,7 @@ public class Intake extends SubsystemBase {
      * then 0 V for good. Never lifts.
      */
     private double dropdownVolts() {
-        return dropped ? DROPDOWN_PUSH_VOLTS : 0.0;
+        return dropped ?  0: DROPDOWN_PUSH_VOLTS;
     }
 
     public void requestIdle() {

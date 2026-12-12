@@ -126,7 +126,7 @@ public final class Constants {
   /** Shooting decisions used by the Superstructure. */
   public static class ShotConstants{
     /** TUNE: flywheel RPM used when the camera can't see the hub (and until the lookup table is filled). */
-    public static final double fallbackRPM = 3000.0;
+    public static final double fallbackRPM = 3500.0;
     /** TUNE: how close (flywheel RPM) to the target counts as "at speed" and allows feeding. */
     public static final double atVelocityToleranceRPM = 100.0;
   }

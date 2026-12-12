@@ -172,12 +172,12 @@ public class Shooter extends SubsystemBase {
                 break;
             case FEED:
                 runFlywheel();
-                feederMotor.setVoltage(FEEDER_VOLTS);
+                feederMotor.setVoltage(-FEEDER_VOLTS);
                 break;
             case REVERSE:
                 // Unjam: feeder pushes fuel back out, flywheel off.
                 flywheelMotor.setVoltage(0);
-                feederMotor.setVoltage(-FEEDER_VOLTS);
+                feederMotor.setVoltage(FEEDER_VOLTS);
                 break;
             case DASHBOARD:
                 runFlywheel();
