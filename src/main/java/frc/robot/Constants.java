@@ -60,21 +60,17 @@ public final class Constants {
   }
 
   public static class IntakeConstants{
-    // TEMPORARY placeholder IDs: two SPARK MAXes can't share an ID (REVLib crashes the code).
-    // Replace with the real ID from REV Hardware Client when this motor is wired.
-    public static final int dropdownMotor = 41;
-    // TEMPORARY placeholder IDs: two SPARK MAXes can't share an ID (REVLib crashes the code).
-    // Replace with the real ID from REV Hardware Client when this motor is wired.
-    public static final int intakeMotor = 42;
+    /** SPARK MAX CAN ID (intake dropdown), from REV Hardware Client. */
+    public static final int dropdownMotor = 8;
+    /** SPARK MAX CAN ID (intake roller), from REV Hardware Client. */
+    public static final int intakeMotor = 15;
   }
 
   public static class ShooterConstants{
-    // TEMPORARY placeholder IDs: two SPARK MAXes can't share an ID (REVLib crashes the code).
-    // Replace with the real ID from REV Hardware Client when this motor is wired.
-    public static final int feederMotor = 43;
-    // TEMPORARY placeholder IDs: two SPARK MAXes can't share an ID (REVLib crashes the code).
-    // Replace with the real ID from REV Hardware Client when this motor is wired.
-    public static final int shooterMotor = 44;
+    /** SPARK MAX CAN ID (feeder), from REV Hardware Client. */
+    public static final int feederMotor = 1;
+    /** SPARK MAX CAN ID (flywheel), from REV Hardware Client. */
+    public static final int shooterMotor = 2;
 
     /**
      * MEASURE: flywheel gear ratio = teeth on the MOTOR's gear / teeth on the FLYWHEEL's gear
@@ -90,9 +86,8 @@ public final class Constants {
     public static final boolean feederInverted = false;
   }
   public static class TransferConstants{
-    // TEMPORARY placeholder IDs: two SPARK MAXes can't share an ID (REVLib crashes the code).
-    // Replace with the real ID from REV Hardware Client when this motor is wired.
-    public static final int transferMotor = 45;
+    /** SPARK MAX CAN ID (transfer), from REV Hardware Client. */
+    public static final int transferMotor = 3;
 
     /** MEASURE: transfer gear ratio (teeth on motor gear / teeth on roller gear). */
     public static final double transferGearRatio = 1.0;
