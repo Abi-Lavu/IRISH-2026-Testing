@@ -19,7 +19,7 @@ import frc.robot.PracticeFieldArena;
 public class VisionConstants {
     // Camera nickname, must match EXACTLY the camera's name in the PhotonVision web page
     // (photonvision.local:5800 > Cameras). Placeholder: rename the camera there to this, or change this.
-    public static final String camera0Name = "limelight";
+    public static final String camera0Name = "greencam";
 
     // Hub AprilTags on our field (IRISH manual 3.10: REBUILT tags 9, 10, 25, 26)
     public static final int[] hubTagIds = {9, 10, 25, 26};

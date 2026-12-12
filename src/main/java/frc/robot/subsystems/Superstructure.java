@@ -397,7 +397,7 @@ public class Superstructure extends SubsystemBase {
         });
     }
 
-    /** LT: intake down (and stays down), or stow it if it's already intaking. */
+    /** LT: rollers on (intaking), or rollers off if already intaking. The intake itself always stays down. */
     public Command toggleIntake() {
         return Commands.runOnce(() -> {
             if (wantedState == SuperstructureWantedState.INTAKING) {
