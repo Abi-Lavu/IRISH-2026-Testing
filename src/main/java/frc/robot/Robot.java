@@ -8,7 +8,11 @@ import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 
+import edu.wpi.first.cameraserver.CameraServer;
+import edu.wpi.first.cscore.UsbCamera;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.Constants.DriverCameraConstants;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
 /**
@@ -26,6 +30,14 @@ public class Robot extends LoggedRobot {
     Logger.start();
 
     m_robotContainer = new RobotContainer();
+
+    // Driver camera (Logitech USB on the roboRIO). Real robot only, so sim doesn't grab the Mac's webcam.
+    if (RobotBase.isReal()) {
+      UsbCamera driverCam =
+          CameraServer.startAutomaticCapture(DriverCameraConstants.name, DriverCameraConstants.usbPort);
+      driverCam.setResolution(DriverCameraConstants.width, DriverCameraConstants.height);
+      driverCam.setFPS(DriverCameraConstants.fps);
+    }
   }
 
   @Override

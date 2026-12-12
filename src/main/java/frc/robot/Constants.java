@@ -130,4 +130,16 @@ public final class Constants {
     /** TUNE: how close (flywheel RPM) to the target counts as "at speed" and allows feeding. */
     public static final double atVelocityToleranceRPM = 100.0;
   }
+
+  /** Logitech USB camera plugged into the roboRIO: driver view only (no vision processing). */
+  public static class DriverCameraConstants{
+    /** Name shown in the dashboard camera list. */
+    public static final String name = "DriverCam";
+    /** USB port number (0 = first USB camera the roboRIO finds). */
+    public static final int usbPort = 0;
+    /** Small picture + low FPS so the stream stays under the field bandwidth limit. */
+    public static final int width = 320;
+    public static final int height = 240;
+    public static final int fps = 15;
+  }
 }
