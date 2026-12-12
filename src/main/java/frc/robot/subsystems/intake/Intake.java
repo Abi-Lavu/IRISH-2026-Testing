@@ -16,16 +16,28 @@ import frc.robot.Constants.IntakeConstants;
 /**
  * Intake: a dropdown NEO (the arm) and a roller NEO that pulls fuel in.
  *
- * <p>2026-12-12: THE INTAKE STARTS DOWN AND NEVER MOVES. Put it down by hand before the match.
- * The dropdown motor is NEVER driven (always 0 V, brake mode). Only the rollers turn on and off.
+ * <p>2026-12-12 (mentor's plan): THE INTAKE STARTS STOWED (UP, on its top hard stop).
+ * The first LT press drops it: from then on the dropdown gets a constant low push DOWN
+ * (DROPDOWN_PUSH_VOLTS) for the rest of the match, even after it hits the bottom hard stop.
+ * No PID, no position check. It never goes back up (until the robot code restarts).
+ * After that, LT only turns the rollers on and off. Positive voltage = intake moves DOWN.
  */
 public class Intake extends SubsystemBase {
     // ---------------------------- Tuning values ----------------------------
+    /**
+     * Constant push DOWN on the dropdown once it has been dropped. The motor is stalled against the
+     * bottom hard stop all match, so keep it low. 2.4 V = about 20% power. Lower it if the motor gets
+     * hot; raise it a little if hits knock the intake up.
+     */
+    private static final double DROPDOWN_PUSH_VOLTS = 2.4;
     /** Roller voltage when intaking. Reverse uses the negative. */
     private static final double ROLLER_VOLTS = 8.0;
 
-    /** Dropdown NEO is on a small (30 A) PDP channel. */
-    private static final int DROPDOWN_CURRENT_LIMIT = 25;
+    /**
+     * Max amps for the dropdown NEO. Low on purpose: it's stalled all match, and this caps the heat.
+     * If it can't swing the intake down, raise to 20.
+     */
+    private static final int DROPDOWN_CURRENT_LIMIT = 15;
     private static final int ROLLER_CURRENT_LIMIT = 40;
     /** Checked 2026-12-12: pushing the intake down read negative, so flipped. */
     private static final boolean DROPDOWN_INVERTED = true;
@@ -46,16 +58,18 @@ public class Intake extends SubsystemBase {
     public enum CurrentState {
         /** Robot idle/disabled: everything off. */
         IDLE,
-        /** Rollers off, intake held down. (Called STOW so Superstructure doesn't change, but it stays DOWN.) */
+        /** Rollers off. Intake stays up until the first LT press, then stays pushed down. */
         STOW,
-        /** Rollers pulling in, intake held down. */
+        /** Rollers pulling in, intake pushed down. */
         INTAKE,
-        /** Rollers pushing out (unjam), intake held down. */
+        /** Rollers pushing out (unjam). Intake pushed down if it has been dropped. */
         REVERSE
     }
 
     public WantedState wantedState = WantedState.IDLE;
     public CurrentState currentState = CurrentState.IDLE;
+    /** True after the first LT press. From then on the dropdown is pushed down all match. */
+    private boolean dropped = false;
 
     @AutoLog
     public static class IntakeInputs {
@@ -67,8 +81,9 @@ public class Intake extends SubsystemBase {
         public double rollerVolts = 0.0;
         public double rollerAmps = 0.0;
         public double rollerTempC = 0.0;
-        /** Always true: the intake starts down and stays down. Logged for the dashboard's intake box. */
-        public boolean isDown = true;
+        /** isDown = it has been dropped; isStowed = not dropped yet (it starts up). For the dashboard. */
+        public boolean isDown = false;
+        public boolean isStowed = true;
         public String currentState = "IDLE";
         public String wantedState = "IDLE";
     }
@@ -84,7 +99,7 @@ public class Intake extends SubsystemBase {
         rollerConfig.idleMode(IdleMode.kCoast).smartCurrentLimit(ROLLER_CURRENT_LIMIT).inverted(ROLLER_INVERTED);
         SparkUtil.configureSafely(intakeMotor, rollerConfig, "intake roller");
 
-        // The intake starts DOWN, so down is zero. Only logged, nothing uses it.
+        // The intake starts stowed (up), so up is zero. Only logged, nothing uses it.
         dropdownEncoder.setPosition(0.0);
     }
 
@@ -109,6 +124,8 @@ public class Intake extends SubsystemBase {
         inputs.rollerVolts = intakeMotor.getAppliedOutput() * intakeMotor.getBusVoltage();
         inputs.rollerAmps = intakeMotor.getOutputCurrent();
         inputs.rollerTempC = intakeMotor.getMotorTemperature();
+        inputs.isDown = dropped;
+        inputs.isStowed = !dropped;
         inputs.currentState = currentState.toString();
         inputs.wantedState = wantedState.toString();
     }
@@ -122,6 +139,7 @@ public class Intake extends SubsystemBase {
                 currentState = CurrentState.STOW;
                 break;
             case INTAKE:
+                dropped = true; // first LT press: drop it, and keep it down for good
                 currentState = CurrentState.INTAKE;
                 break;
             case REVERSE:
@@ -137,25 +155,30 @@ public class Intake extends SubsystemBase {
                 intakeMotor.setVoltage(0);
                 break;
             case STOW:
-                dropdownMotor.setVoltage(0); // dropdown never moves
+                dropdownMotor.setVoltage(dropdownVolts());
                 intakeMotor.setVoltage(0);
                 break;
             case INTAKE:
-                dropdownMotor.setVoltage(0); // dropdown never moves
+                dropdownMotor.setVoltage(dropdownVolts());
                 intakeMotor.setVoltage(ROLLER_VOLTS);
                 break;
             case REVERSE:
-                dropdownMotor.setVoltage(0); // dropdown never moves
+                dropdownMotor.setVoltage(dropdownVolts());
                 intakeMotor.setVoltage(-ROLLER_VOLTS);
                 break;
         }
+    }
+
+    /** 0 V (resting on the top hard stop) until dropped, then a constant low push down. Never lifts. */
+    private double dropdownVolts() {
+        return dropped ? DROPDOWN_PUSH_VOLTS : 0.0;
     }
 
     public void requestIdle() {
         wantedState = WantedState.IDLE;
     }
 
-    /** Rollers off. The intake stays DOWN (it never goes up). */
+    /** Rollers off. Once dropped, the intake stays down (it never goes back up). */
     public void requestStow() {
         wantedState = WantedState.STOW;
     }
