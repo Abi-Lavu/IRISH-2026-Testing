@@ -182,9 +182,9 @@ public class Shooter extends SubsystemBase {
             case DASHBOARD:
                 runFlywheel();
                 if (dashboardReverse) {
-                    feederMotor.setVoltage(-FEEDER_VOLTS);
-                } else if (dashboardFeed) {
                     feederMotor.setVoltage(FEEDER_VOLTS);
+                } else if (dashboardFeed) {
+                    feederMotor.setVoltage(-FEEDER_VOLTS);
                 } else {
                     feederMotor.setVoltage(0);
                 }

@@ -194,7 +194,7 @@ public class Intake extends SubsystemBase {
      * then 0 V for good. Never lifts.
      */
     private double dropdownVolts() {
-        return dropped ? 0 : DROPDOWN_PUSH_VOLTS;
+        return dropped ? 0 : 0;
     }
 
     public void requestIdle() {

@@ -254,9 +254,9 @@ public class Superstructure extends SubsystemBase {
                 // Manual mode: RPM and feed come from the dashboard.
                 intake.requestStow();
                 if (superstructureInputs.dashboardReverse) {
-                    transfer.requestReverse();
-                } else if (superstructureInputs.dashboardFeed) {
                     transfer.requestForward();
+                } else if (superstructureInputs.dashboardFeed) {
+                    transfer.requestReverse();
                 } else {
                     transfer.requestOff();
                 }
