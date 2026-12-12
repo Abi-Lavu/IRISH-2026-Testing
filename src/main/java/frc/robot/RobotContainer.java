@@ -72,7 +72,9 @@ public class RobotContainer {
 
         // Press LT: intake down + rollers and transfer on, and it STAYS down. Press LT again: intake stows.
         // RT (shoot), X (aim), RB (rev-up) or Y also stow it. B (unjam) puts it back down after.
-        xbox.leftTrigger().onTrue(superstructure.toggleIntake());
+        // debounce: a trigger pressed slowly can flicker past the halfway point and toggle twice
+        // (on, then straight back off). It must stay pressed 0.1 s to count.
+        xbox.leftTrigger().debounce(0.1).onTrue(superstructure.toggleIntake());
 
         // Hold RT: shoot. Turns to face the hub, spins up, and feeds only once the hub is visible,
         // the flywheel is at speed and the robot is aimed. Drives slow. Release: everything stops.
